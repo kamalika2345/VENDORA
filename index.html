@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendora - Connecting Indian Buyers & Sellers</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <!-- HOMEPAGE -->
+        <div id="homepage" class="page active">
+            <nav class="navbar">
+                <div class="nav-container">
+                    <div class="nav-brand">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Vendora</span>
+                    </div>
+                    <div class="nav-menu">
+                        <button class="nav-btn" onclick="showLoginModal('admin')">
+                            <i class="fas fa-user-shield"></i> Admin
+                        </button>
+                        <button class="nav-btn" onclick="showLoginModal('seller')">
+                            <i class="fas fa-store"></i> Seller
+                        </button>
+                        <button class="nav-btn primary" onclick="showLoginModal('customer')">
+                            <i class="fas fa-user"></i> Customer
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="hero-content">
+                    <h1 class="hero-title">Vendora</h1>
+                    <p class="hero-subtitle">Connecting Indian Buyers & Sellers</p>
+                    <p class="hero-description">Discover, Buy & Sell with India's Most Vibrant Marketplace</p>
+                    <button class="hero-btn" onclick="showLoginModal('customer')">
+                        Start Shopping <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-shape shape-1"></div>
+                    <div class="hero-shape shape-2"></div>
+                    <div class="hero-shape shape-3"></div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="features">
+                <h2>Why Choose Vendora?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-bolt"></i>
+                        <h3>Fast & Reliable</h3>
+                        <p>Quick transactions with trusted sellers</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Secure Payment</h3>
+                        <p>Safe Cash on Delivery options</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-phone"></i>
+                        <h3>Direct Contact</h3>
+                        <p>Chat with sellers via WhatsApp</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-box"></i>
+                        <h3>Quality Products</h3>
+                        <p>Vetted sellers and authentic goods</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- LOGIN MODAL -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+                <h2>Login</h2>
+                <p class="role-display" id="roleDisplay"></p>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginName">Full Name</label>
+                        <input type="text" id="loginName" required placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPhone">Phone Number</label>
+                        <input type="tel" id="loginPhone" required placeholder="Enter your phone number">
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- CUSTOMER DASHBOARD -->
+        <div id="customerDashboard" class="page">
+            <nav class="navbar">
+                <div class="nav-container">
+                    <div class="nav-brand">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Vendora</span>
+                    </div>
+                    <div class="nav-menu">
+                        <span class="nav-user" id="customerName"></span>
+                        <button class="nav-btn" onclick="goHome()">
+                            <i class="fas fa-home"></i>
+                        </button>
+                        <button class="nav-btn" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="dashboard-container">
+                <div class="dashboard-sidebar">
+                    <div class="sidebar-menu">
+                        <button class="menu-item active" onclick="switchCustomerTab('browse')">
+                            <i class="fas fa-search"></i> Browse Products
+                        </button>
+                        <button class="menu-item" onclick="switchCustomerTab('orders')">
+                            <i class="fas fa-list"></i> My Orders
+                        </button>
+                        <button class="menu-item" onclick="switchCustomerTab('wishlist')">
+                            <i class="fas fa-heart"></i> Wishlist
+                        </button>
+                        <button class="menu-item" onclick="switchCustomerTab('profile')">
+                            <i class="fas fa-user-circle"></i> Profile
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <!-- Browse Products Tab -->
+                    <div id="customerBrowse" class="tab-content active">
+                        <div class="search-section">
+                            <input type="text" id="customerSearch" placeholder="Search products..." 
+                                   onkeyup="searchProducts(this.value)">
+                            <button onclick="searchProducts(document.getElementById('customerSearch').value)">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <div id="productsGrid" class="products-grid"></div>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div id="customerOrders" class="tab-content">
+                        <h3>Your Orders</h3>
+                        <div id="ordersList" class="orders-list"></div>
+                    </div>
+
+                    <!-- Wishlist Tab -->
+                    <div id="customerWishlist" class="tab-content">
+                        <h3>Your Wishlist</h3>
+                        <div id="wishlistItems" class="products-grid"></div>
+                    </div>
+
+                    <!-- Profile Tab -->
+                    <div id="customerProfile" class="tab-content">
+                        <div class="profile-card">
+                            <h3>Your Profile</h3>
+                            <div class="profile-info">
+                                <p><strong>Name:</strong> <span id="profileName"></span></p>
+                                <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+                                <p><strong>Phone:</strong> <span id="profilePhone"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SELLER DASHBOARD -->
+        <div id="sellerDashboard" class="page">
+            <nav class="navbar">
+                <div class="nav-container">
+                    <div class="nav-brand">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Vendora</span>
+                    </div>
+                    <div class="nav-menu">
+                        <span class="nav-user" id="sellerName"></span>
+                        <button class="nav-btn" onclick="goHome()">
+                            <i class="fas fa-home"></i>
+                        </button>
+                        <button class="nav-btn" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="dashboard-container">
+                <div class="dashboard-sidebar">
+                    <div class="sidebar-menu">
+                        <button class="menu-item active" onclick="switchSellerTab('upload')">
+                            <i class="fas fa-cloud-upload-alt"></i> Upload Product
+                        </button>
+                        <button class="menu-item" onclick="switchSellerTab('products')">
+                            <i class="fas fa-box"></i> My Products
+                        </button>
+                        <button class="menu-item" onclick="switchSellerTab('orders')">
+                            <i class="fas fa-receipt"></i> Orders
+                        </button>
+                        <button class="menu-item" onclick="switchSellerTab('notifications')">
+                            <i class="fas fa-bell"></i> Notifications
+                            <span id="notificationBadge" class="badge"></span>
+                        </button>
+                        <button class="menu-item" onclick="switchSellerTab('profile')">
+                            <i class="fas fa-user-circle"></i> Profile
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <!-- Upload Product Tab -->
+                    <div id="sellerUpload" class="tab-content active">
+                        <h3>Upload New Product</h3>
+                        <form id="productForm" onsubmit="handleProductUpload(event)">
+                            <div class="form-group">
+                                <label for="productImage">Product Image</label>
+                                <input type="file" id="productImage" accept="image/*" required>
+                                <div id="imagePreview" class="image-preview"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="productName">Product Name</label>
+                                <input type="text" id="productName" required placeholder="Enter product name">
+                            </div>
+                            <div class="form-group">
+                                <label for="productDescription">Description</label>
+                                <textarea id="productDescription" required placeholder="Enter product description"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="productPrice">Price (₹)</label>
+                                <input type="number" id="productPrice" required placeholder="Enter price">
+                            </div>
+                            <div class="form-group">
+                                <label for="deliveryCharges">Delivery Charges (₹)</label>
+                                <input type="number" id="deliveryCharges" required placeholder="Enter delivery charges">
+                            </div>
+                            <button type="submit" class="btn-primary">Upload Product</button>
+                        </form>
+                    </div>
+
+                    <!-- My Products Tab -->
+                    <div id="sellerProducts" class="tab-content">
+                        <h3>Your Products</h3>
+                        <div id="sellerProductsList" class="products-grid"></div>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div id="sellerOrders" class="tab-content">
+                        <h3>Customer Orders</h3>
+                        <div id="sellerOrdersList" class="orders-list"></div>
+                    </div>
+
+                    <!-- Notifications Tab -->
+                    <div id="sellerNotifications" class="tab-content">
+                        <h3>Notifications</h3>
+                        <div id="notificationsList" class="notifications-list"></div>
+                    </div>
+
+                    <!-- Profile Tab -->
+                    <div id="sellerProfile" class="tab-content">
+                        <div class="profile-card">
+                            <h3>Your Profile</h3>
+                            <div class="profile-info">
+                                <p><strong>Name:</strong> <span id="sellerProfileName"></span></p>
+                                <p><strong>Email:</strong> <span id="sellerProfileEmail"></span></p>
+                                <p><strong>Phone:</strong> <span id="sellerProfilePhone"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="adminDashboard" class="page">
+            <nav class="navbar">
+                <div class="nav-container">
+                    <div class="nav-brand">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Vendora Admin</span>
+                    </div>
+                    <div class="nav-menu">
+                        <span class="nav-user" id="adminName"></span>
+                        <button class="nav-btn" onclick="goHome()">
+                            <i class="fas fa-home"></i>
+                        </button>
+                        <button class="nav-btn" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="dashboard-container">
+                <div class="dashboard-sidebar">
+                    <div class="sidebar-menu">
+                        <button class="menu-item active" onclick="switchAdminTab('stats')">
+                            <i class="fas fa-chart-bar"></i> Statistics
+                        </button>
+                        <button class="menu-item" onclick="switchAdminTab('users')">
+                            <i class="fas fa-users"></i> All Users
+                        </button>
+                        <button class="menu-item" onclick="switchAdminTab('sellers')">
+                            <i class="fas fa-store"></i> All Sellers
+                        </button>
+                        <button class="menu-item" onclick="switchAdminTab('products')">
+                            <i class="fas fa-box"></i> All Products
+                        </button>
+                        <button class="menu-item" onclick="switchAdminTab('orders')">
+                            <i class="fas fa-receipt"></i> All Orders
+                        </button>
+                        <button class="menu-item" onclick="switchAdminTab('wishlist')">
+                            <i class="fas fa-heart"></i> Wishlist Activity
+                        </button>
+                        <button class="menu-item" onclick="switchAdminTab('search')">
+                            <i class="fas fa-search"></i> Search History
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <!-- Statistics Tab -->
+                    <div id="adminStats" class="tab-content active">
+                        <h3>Platform Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon users-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">Total Users</p>
+                                    <p class="stat-value" id="totalUsers">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon sellers-icon">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">Active Sellers</p>
+                                    <p class="stat-value" id="totalSellers">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon products-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">Total Products</p>
+                                    <p class="stat-value" id="totalProducts">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon orders-icon">
+                                    <i class="fas fa-receipt"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">Total Orders</p>
+                                    <p class="stat-value" id="totalOrders">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Users Tab -->
+                    <div id="adminUsers" class="tab-content">
+                        <h3>All Users</h3>
+                        <div id="usersList" class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Role</th>
+                                        <th>Joined</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Sellers Tab -->
+                    <div id="adminSellers" class="tab-content">
+                        <h3>All Sellers</h3>
+                        <div id="sellersList" class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Products</th>
+                                        <th>Joined</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sellersTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Products Tab -->
+                    <div id="adminProducts" class="tab-content">
+                        <h3>All Products</h3>
+                        <div id="adminProductsList" class="products-grid"></div>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div id="adminOrders" class="tab-content">
+                        <h3>All Orders</h3>
+                        <div id="adminOrdersList" class="orders-list"></div>
+                    </div>
+
+                    <!-- Wishlist Activity Tab -->
+                    <div id="adminWishlist" class="tab-content">
+                        <h3>Wishlist Activity</h3>
+                        <div id="wishlistActivityList" class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Product</th>
+                                        <th>Action</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wishlistActivityTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Search History Tab -->
+                    <div id="adminSearch" class="tab-content">
+                        <h3>Search History</h3>
+                        <div id="searchHistoryList" class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Search Query</th>
+                                        <th>Results Found</th>
+                                        <th>Date & Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="searchHistoryTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMMISSION MODAL -->
+        <div id="commissionModal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('commissionModal')">×</button>
+                <h2>Set Commission</h2>
+                <div class="commission-display">
+                    <p><strong>Product:</strong> <span id="commissionProduct"></span></p>
+                    <p><strong>Seller Price:</strong> ₹<span id="commissionSellerPrice"></span></p>
+                </div>
+                <form onsubmit="handleCommission(event)">
+                    <div class="form-group">
+                        <label for="commissionAmount">Commission Amount (₹)</label>
+                        <input type="number" id="commissionAmount" required placeholder="Enter commission amount">
+                    </div>
+                    <div class="commission-preview">
+                        <p><strong>Final Customer Price:</strong> ₹<span id="finalPrice">0</span></p>
+                    </div>
+                    <button type="submit" class="btn-primary">Set Commission</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PRODUCT DETAIL MODAL -->
+        <div id="productDetailModal" class="modal">
+            <div class="modal-content large">
+                <button class="modal-close" onclick="closeModal('productDetailModal')">×</button>
+                <div class="product-detail">
+                    <img id="detailImage" src="" alt="Product">
+                    <div class="detail-content">
+                        <h2 id="detailName"></h2>
+                        <p class="detail-seller">Seller: <strong id="detailSeller"></strong></p>
+                        <p class="detail-seller-contact">Email: <span id="detailSellerEmail"></span></p>
+                        <p class="detail-description" id="detailDescription"></p>
+                        <div class="detail-price">
+                            <span class="price">₹<span id="detailPrice"></span></span>
+                            <span class="delivery">+ ₹<span id="detailDelivery"></span> delivery</span>
+                        </div>
+                        <div class="detail-actions">
+                            <button class="btn-primary" onclick="buyProduct()">Buy Now</button>
+                            <button class="btn-secondary" onclick="toggleWishlist()" id="wishlistBtn">
+                                <i class="far fa-heart"></i> Add to Wishlist
+                            </button>
+                            <button class="btn-whatsapp" id="whatsappBtn" onclick="contactViaWhatsApp()">
+                                <i class="fab fa-whatsapp"></i> Contact Seller
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER CONFIRMATION MODAL -->
+        <div id="orderModal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('orderModal')">×</button>
+                <h2>Confirm Your Order</h2>
+                <div class="order-summary">
+                    <p><strong>Product:</strong> <span id="orderProductName"></span></p>
+                    <p><strong>Seller:</strong> <span id="orderSellerName"></span></p>
+                    <p><strong>Price:</strong> ₹<span id="orderPrice"></span></p>
+                    <p><strong>Delivery:</strong> ₹<span id="orderDelivery"></span></p>
+                    <p class="order-total"><strong>Total:</strong> ₹<span id="orderTotal"></span></p>
+                    <p class="payment-method"><i class="fas fa-money-bill"></i> Payment: Cash on Delivery</p>
+                </div>
+                <button class="btn-primary" onclick="confirmOrder()" style="width: 100%;">Confirm Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
